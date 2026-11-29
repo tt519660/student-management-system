@@ -3,94 +3,87 @@ import {
   Building2,
   CalendarDays,
   GraduationCap,
+  HeartHandshake,
   LayoutDashboard,
   LogOut,
   PieChart,
   Users,
+  UserRound,
   UserSquare2,
 } from 'lucide-react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { roleLabel, useStore } from '../lib/store'
 import { currentTerm, enrollmentOpen } from '../lib/enrollment'
 
 const nav = [
-  { to: '/', label: '总览', icon: LayoutDashboard, roles: ['admin', 'teacher', 'student'] },
+  { to: '/', label: '工作台', icon: LayoutDashboard, roles: ['admin', 'teacher', 'student'] },
   { to: '/organization', label: '组织架构', icon: Building2, roles: ['admin'] },
   { to: '/students', label: '学生学籍', icon: GraduationCap, roles: ['admin'] },
   { to: '/teachers', label: '教师档案', icon: UserSquare2, roles: ['admin'] },
   { to: '/courses', label: '课程库', icon: BookOpen, roles: ['admin'] },
   { to: '/offerings', label: '开课管理', icon: Users, roles: ['admin', 'teacher'] },
-  { to: '/select', label: '选课', icon: BookOpen, roles: ['student'] },
-  { to: '/schedule', label: '课表', icon: CalendarDays, roles: ['admin', 'teacher', 'student'] },
-  { to: '/reports', label: '统计报表', icon: PieChart, roles: ['admin'] },
-  { to: '/profile', label: '我的档案', icon: GraduationCap, roles: ['student'] },
+  { to: '/select', label: '选课中心', icon: BookOpen, roles: ['student'] },
+  { to: '/schedule', label: '课程表', icon: CalendarDays, roles: ['admin', 'teacher', 'student'] },
+  { to: '/clubs', label: '校园社团', icon: HeartHandshake, roles: ['admin', 'teacher', 'student'] },
+  { to: '/reports', label: '数据报表', icon: PieChart, roles: ['admin'] },
+  { to: '/profile', label: '我的档案', icon: UserRound, roles: ['student'] },
 ]
 
 export function Layout() {
   const { user, logout, db } = useStore()
   const navigate = useNavigate()
+  const location = useLocation()
   const term = currentTerm(db)
+  const visibleNav = nav.filter((item) => user && item.roles.includes(user.role))
+  const activePage = visibleNav.find((item) => item.to === location.pathname)?.label ?? '工作台'
+
+  const signOut = () => {
+    logout()
+    navigate('/login')
+  }
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="bg-ink text-[#efe8dc]">
-        <div className="px-6 py-8">
-          <p className="text-[11px] tracking-[0.28em] text-white/50 uppercase">Academy</p>
-          <h1 className="mt-2 font-display text-3xl text-white">学苑</h1>
-          <p className="mt-1 text-xs text-white/50">高校学生管理系统</p>
-        </div>
-        <nav className="grid gap-1 px-3 pb-8">
-          {nav
-            .filter((item) => user && item.roles.includes(user.role))
-            .map((item) => {
-              const Icon = item.icon
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === '/'}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
-                      isActive ? 'bg-white/10 text-white' : 'text-white/65 hover:bg-white/5 hover:text-white'
-                    }`
-                  }
-                >
-                  <Icon size={16} />
-                  {item.label}
-                </NavLink>
-              )
-            })}
+    <div className="app-shell">
+      <aside className="sidebar">
+        <NavLink to="/" className="brand" aria-label="学苑工作台">
+          <span className="brand-mark"><GraduationCap size={21} strokeWidth={1.8} /></span>
+          <span><strong>学苑</strong><small>ACADEMIC PORTAL</small></span>
+        </NavLink>
+        <div className="nav-caption">校园管理</div>
+        <nav className="side-nav" aria-label="主导航">
+          {visibleNav.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                <Icon size={18} strokeWidth={1.8} /><span>{item.label}</span>
+                {item.to === '/select' && enrollmentOpen(db) ? <i className="nav-dot" /> : null}
+              </NavLink>
+            )
+          })}
         </nav>
+        <div className="sidebar-bottom">
+          <div className="term-card">
+            <span className="term-indicator" />
+            <div><small>当前学期</small><strong>{term?.name ?? '暂未设置'}</strong></div>
+          </div>
+          <button className="account-card" onClick={signOut} type="button" title="退出登录">
+            <span className="avatar">{user?.displayName.slice(0, 1) ?? '我'}</span>
+            <span className="account-copy"><strong>{user?.displayName}</strong><small>{user ? roleLabel(user.role) : ''}</small></span>
+            <LogOut size={16} className="account-logout" />
+          </button>
+        </div>
       </aside>
 
-      <div className="min-w-0">
-        <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-4 lg:px-10">
-          <div className="text-sm text-muted">
-            {term?.name}
-            <span className="mx-2 text-line">/</span>
-            选课窗口{enrollmentOpen(db) ? '开放中' : '已关闭'}
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <div className="text-sm font-medium">{user?.displayName}</div>
-              <div className="text-xs text-muted">{user ? roleLabel(user.role) : ''}</div>
-            </div>
-            <button
-              className="grid h-10 w-10 place-items-center rounded-full border border-line bg-card"
-              onClick={() => {
-                logout()
-                navigate('/login')
-              }}
-              title="退出"
-              type="button"
-            >
-              <LogOut size={16} />
-            </button>
+      <div className="main-column">
+        <header className="topbar">
+          <div className="mobile-brand"><span className="brand-mark"><GraduationCap size={19} /></span><strong>学苑</strong></div>
+          <div className="breadcrumb"><span>校园管理</span><span className="breadcrumb-slash">/</span><strong>{activePage}</strong></div>
+          <div className="topbar-right">
+            <span className={`status-pill${enrollmentOpen(db) ? ' is-open' : ''}`}><i />选课{enrollmentOpen(db) ? '进行中' : '已结束'}</span>
+            <button className="mobile-account" onClick={signOut} type="button" aria-label="退出登录"><LogOut size={17} /></button>
           </div>
         </header>
-        <main className="px-6 py-8 lg:px-10">
-          <Outlet />
-        </main>
+        <main className="page-content"><Outlet /></main>
       </div>
     </div>
   )

@@ -41,6 +41,12 @@ export function createSeed(): Database {
     { id: 'tea-4', staffNo: 'T30001', name: '叶思宁', collegeId: 'col-fl', title: '副教授' },
   ]
 
+  const clubs = [
+    { id: 'club-code', name: '代码工坊', category: '学术科技', description: '面向程序设计与开源实践的技术社团。', advisorId: 'tea-1', capacity: 30, active: true },
+    { id: 'club-theatre', name: '戏剧社', category: '文化艺术', description: '通过剧本排演和舞台实践培养表达与协作能力。', advisorId: 'tea-4', capacity: 20, active: true },
+    { id: 'club-alumni', name: '校友志愿团', category: '志愿公益', description: '服务校园公益活动与校友联络的志愿组织。', advisorId: 'tea-3', capacity: 2, active: false },
+  ]
+
   const courses = [
     { id: 'crs-ds', code: 'CS2101', name: '数据结构', credits: 4, hours: 64, collegeId: 'col-cs' },
     { id: 'crs-os', code: 'CS3102', name: '操作系统', credits: 3.5, hours: 56, collegeId: 'col-cs' },
@@ -78,6 +84,12 @@ export function createSeed(): Database {
     { id: 'enr-5', studentId: 'stu-4', offeringId: 'off-4', createdAt: '2026-09-11T09:01:00.000Z', source: 'self' as const },
   ]
 
+  const clubMemberships = [
+    { id: 'club-member-1', clubId: 'club-code', studentId: 'stu-1', joinedAt: '2026-09-12T10:00:00.000Z' },
+    { id: 'club-member-2', clubId: 'club-code', studentId: 'stu-2', joinedAt: '2026-09-12T10:05:00.000Z' },
+    { id: 'club-member-3', clubId: 'club-theatre', studentId: 'stu-5', joinedAt: '2026-09-13T11:00:00.000Z' },
+  ]
+
   const users = [
     { id: 'usr-admin', username: 'admin', password: DEMO_PASSWORD, role: 'admin' as const, displayName: '教务处' },
     { id: 'usr-t1', username: 'T10001', password: DEMO_PASSWORD, role: 'teacher' as const, displayName: '张明远', refId: 'tea-1' },
@@ -92,6 +104,8 @@ export function createSeed(): Database {
     classes,
     students,
     teachers,
+    clubs,
+    clubMemberships,
     courses,
     terms,
     offerings,

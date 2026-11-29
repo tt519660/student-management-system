@@ -9,6 +9,7 @@ import type {
   AdminClass,
   College,
   Course,
+  Club,
   Database,
   EnrollmentSource,
   Major,
@@ -20,6 +21,7 @@ import type {
   User,
 } from '../types'
 import { canDrop, canEnroll } from './enrollment'
+import { canJoinClub, canLeaveClub } from './clubs'
 import { createSeed } from './seed'
 import { nowIso, uid } from './utils'
 
@@ -29,7 +31,14 @@ const SESSION_KEY = 'asms-user'
 function loadDb(): Database {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw) as Database
+    if (raw) {
+      const data = JSON.parse(raw) as Partial<Database>
+      return {
+        ...data,
+        clubs: data.clubs ?? [],
+        clubMemberships: data.clubMemberships ?? [],
+      } as Database
+    }
   } catch {
     /* ignore */
   }
@@ -56,6 +65,10 @@ interface StoreValue {
   saveStudent: (item: Omit<Student, 'id'> & { id?: string }) => void
   setStudentStatus: (id: string, status: StudentStatus) => void
   saveTeacher: (item: Omit<Teacher, 'id'> & { id?: string }) => void
+  saveClub: (item: Omit<Club, 'id'> & { id?: string }) => void
+  joinClub: (studentId: string, clubId: string) => string | null
+  leaveClub: (studentId: string, clubId: string) => string | null
+  removeClubMember: (studentId: string, clubId: string) => string | null
   saveCourse: (item: Omit<Course, 'id'> & { id?: string }) => void
   saveOffering: (item: Omit<Offering, 'id'> & { id?: string }) => void
   enroll: (studentId: string, offeringId: string, source: EnrollmentSource) => string | null
@@ -202,6 +215,54 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         })
       }
       persist(next)
+    },
+    saveClub: (item) => {
+      const next = structuredClone(db)
+      if (item.id) {
+        next.clubs = next.clubs.map((row) => (row.id === item.id ? { ...row, ...item, id: row.id } : row))
+      } else {
+        next.clubs.push({ ...item, id: uid() })
+      }
+      persist(next)
+    },
+    joinClub: (studentId, clubId) => {
+      const error = canJoinClub(db, studentId, clubId)
+      if (error) return error
+      const next = structuredClone(db)
+      next.clubMemberships.push({ id: uid(), clubId, studentId, joinedAt: nowIso() })
+      const student = next.students.find((row) => row.id === studentId)
+      const club = next.clubs.find((row) => row.id === clubId)
+      log(next, '加入社团', `${student?.name} → ${club?.name}`)
+      persist(next)
+      return null
+    },
+    leaveClub: (studentId, clubId) => {
+      const error = canLeaveClub(db, studentId, clubId)
+      if (error) return error
+      const next = structuredClone(db)
+      const membership = next.clubMemberships.find(
+        (row) => row.studentId === studentId && row.clubId === clubId,
+      )
+      if (!membership) return '当前没有该成员关系'
+      next.clubMemberships = next.clubMemberships.filter((row) => row.id !== membership.id)
+      const student = next.students.find((row) => row.id === studentId)
+      const club = next.clubs.find((row) => row.id === clubId)
+      log(next, '退出社团', `${student?.name} ← ${club?.name}`)
+      persist(next)
+      return null
+    },
+    removeClubMember: (studentId, clubId) => {
+      const membership = db.clubMemberships.find(
+        (row) => row.studentId === studentId && row.clubId === clubId,
+      )
+      if (!membership) return '当前没有该成员关系'
+      const next = structuredClone(db)
+      next.clubMemberships = next.clubMemberships.filter((row) => row.id !== membership.id)
+      const student = next.students.find((row) => row.id === studentId)
+      const club = next.clubs.find((row) => row.id === clubId)
+      log(next, '移除社团成员', `${student?.name} ← ${club?.name}`)
+      persist(next)
+      return null
     },
     saveCourse: (item) => {
       const next = structuredClone(db)

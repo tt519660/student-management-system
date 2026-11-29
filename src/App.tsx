@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom
 import { Layout } from './components/Layout'
 import { StoreProvider, useStore } from './lib/store'
 import { CoursesPage } from './pages/Courses'
+import { ClubsPage } from './pages/Clubs'
 import { DashboardPage } from './pages/Dashboard'
 import { LoginPage } from './pages/Login'
 import { OfferingsPage } from './pages/Offerings'
@@ -37,6 +38,7 @@ export default function App() {
                 <Route path="courses" element={<CoursesPage />} />
                 <Route path="reports" element={<ReportsPage />} />
               </Route>
+              <Route path="clubs" element={<ClubsPage />} />
               <Route element={<Guard roles={['admin', 'teacher']} />}>
                 <Route path="offerings" element={<OfferingsPage />} />
               </Route>

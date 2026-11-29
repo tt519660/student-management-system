@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { GraduationCap, ShieldCheck } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 import { Button, Field, Input } from '../components/ui'
 import { DEMO_PASSWORD } from '../lib/seed'
@@ -19,49 +20,43 @@ export function LoginPage() {
   if (user) return <Navigate to="/" replace />
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <section className="relative hidden overflow-hidden bg-ink text-[#efe8dc] lg:flex lg:flex-col lg:justify-between lg:p-14">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/5" />
-        <div className="absolute bottom-20 left-16 h-48 w-48 rounded-full bg-accent/40" />
-        <p className="relative text-[12px] tracking-[0.32em] uppercase text-white/50">University Registry</p>
-        <div className="relative max-w-md">
-          <h1 className="font-display text-6xl leading-[0.95] text-white">把复杂的教务，做成安静的秩序。</h1>
-          <p className="mt-6 text-sm leading-7 text-white/60">
-            学籍、开课、选课与报表在同一条轴线上。V1 专注学期闭环，成绩与考勤留给下一版。
-          </p>
-        </div>
-        <p className="relative text-xs text-white/40">学苑 · Academic Student Management</p>
+    <div className="login-shell">
+      <section className="login-aside">
+        <div className="login-brand"><span><GraduationCap size={22} /></span><strong>学苑</strong><small>ACADEMIC PORTAL</small></div>
+        <div className="login-message"><span className="login-kicker">ACADEMIC MANAGEMENT</span><h1>让校园事务，<br />井然有序。</h1><p>从学籍与课程，到选课与课表。<br />在一个清晰的工作空间里，管理校园日常。</p></div>
+        <div className="login-aside-foot"><ShieldCheck size={15} /><span>为每个校园角色，提供恰好的工作视图</span></div>
       </section>
 
-      <section className="grid place-items-center px-6 py-16">
+      <section className="login-main">
         <form
-          className="w-full max-w-sm"
+          className="login-form"
           onSubmit={(event) => {
             event.preventDefault()
             setError(login(username, password))
           }}
         >
-          <p className="text-[11px] tracking-[0.24em] text-muted uppercase">Sign in</p>
-          <h2 className="mt-2 font-display text-4xl">登录学苑</h2>
-          <div className="mt-8 grid gap-4">
+          <p className="login-kicker">欢迎回来</p>
+          <h2>登录学苑</h2>
+          <p className="login-subtitle">使用你的学号或工号继续</p>
+          <div className="login-fields">
             <Field label="学号 / 工号">
-              <Input value={username} onChange={(event) => setUsername(event.target.value)} />
+              <Input autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} />
             </Field>
             <Field label="密码">
-              <Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
+              <Input autoComplete="current-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
             </Field>
             {error ? <p className="text-sm text-warn">{error}</p> : null}
             <Button type="submit" className="mt-2 w-full">
               进入系统
             </Button>
           </div>
-          <div className="mt-8">
-            <p className="mb-3 text-xs text-muted">演示账号，密码均为 {DEMO_PASSWORD}</p>
-            <div className="flex flex-wrap gap-2">
+          <div className="login-demo">
+            <div className="login-demo-heading"><strong>快速体验</strong><span>演示密码：{DEMO_PASSWORD}</span></div>
+            <div className="login-demo-buttons">
               {demos.map((item) => (
                 <button
                   key={item.username}
-                  className="rounded-full border border-line bg-card px-3 py-1.5 text-xs"
+                  className="login-demo-button"
                   onClick={() => {
                     setUsername(item.username)
                     setPassword(DEMO_PASSWORD)
@@ -73,7 +68,7 @@ export function LoginPage() {
                 </button>
               ))}
             </div>
-            <button className="mt-6 text-xs text-muted underline" onClick={resetDemo} type="button">
+            <button className="login-reset" onClick={resetDemo} type="button">
               重置演示数据
             </button>
           </div>
