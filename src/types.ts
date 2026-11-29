@@ -52,6 +52,23 @@ export interface Teacher {
   title: string
 }
 
+export interface Club {
+  id: string
+  name: string
+  category: string
+  description: string
+  advisorId: string
+  capacity: number
+  active: boolean
+}
+
+export interface ClubMembership {
+  id: string
+  clubId: string
+  studentId: string
+  joinedAt: string
+}
+
 export interface Course {
   id: string
   code: string
@@ -105,6 +122,8 @@ export interface Database {
   classes: AdminClass[]
   students: Student[]
   teachers: Teacher[]
+  clubs: Club[]
+  clubMemberships: ClubMembership[]
   courses: Course[]
   terms: Term[]
   offerings: Offering[]
