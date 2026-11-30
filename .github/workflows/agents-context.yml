@@ -1,0 +1,14 @@
+name: agent-context
+
+# Fails when CLAUDE.md / CODEBUDDY.md no longer match AGENTS.md.
+# -Verify only reads files, so it needs neither Windows nor admin rights.
+on: [push, pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check derived context files are in sync
+        shell: pwsh
+        run: pwsh -NoProfile -File .agents/sync.ps1 -Verify

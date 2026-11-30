@@ -35,3 +35,12 @@ Thumbs.db
 
 # Netlify CLI local state
 .netlify
+
+# >>> agents-context >>>
+.agents/.backup/
+# skill links are rebuilt by .agents/sync.ps1 - never commit them
+.codex/skills/
+.opencode/skills/
+.workbuddy/skills/
+.claude/skills/
+# <<< agents-context <<<

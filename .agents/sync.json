@@ -1,0 +1,12 @@
+{
+  "targets": {
+    "workbuddy": "CODEBUDDY.md",
+    "claude": "CLAUDE.md"
+  },
+  "skillLinks": [
+    ".codex/skills",
+    ".opencode/skills",
+    ".workbuddy/skills",
+    ".claude/skills"
+  ]
+}
